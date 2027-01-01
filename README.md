@@ -1,6 +1,8 @@
-# AGE Multi-Agent Orchestrator
+# AGE Multi-Agent Orchestration
 
-A dependency-free Python reference prototype for coordinating multiple agents under the six-layer Adapting Governing Engine (AGE) architecture.
+**A dependency-free Python control plane for governed, deterministic multi-agent orchestration.**
+
+AGE (Adapting Governing Engine) coordinates a single request wave across agent adapters, validates every reply at the agent-governor seam, and settles only when one normalized proposal reaches a configured quorum. The reference implementation is designed for clear integration boundaries, bounded execution, and fail-closed decisions.
 
 ## What it does
 
