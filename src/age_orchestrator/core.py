@@ -163,6 +163,9 @@ class AGEOrchestrator:
             raise IngressRejected("G3 requires every agent to have a non-empty string agent_id")
         if len(set(agent_ids)) != len(agent_ids):
             raise IngressRejected("G3 requires unique agent_id values")
+        required_quorum = self.config.quorum or (len(agent_list) // 2 + 1)
+        if required_quorum > len(agent_list):
+            raise EnvelopeViolation("configured quorum exceeds the number of participating agents")
         events.append(LayerEvent("G1", "locked", "Unique agent identities and one request phase established"))
         events.append(LayerEvent("A3", "bounded", "Single wave; fan-out is within the configured envelope"))
 
@@ -196,10 +199,6 @@ class AGEOrchestrator:
             assert isinstance(response, AgentResponse)
             seen_message_ids.add(response.message_id)
             responses.append(response)
-
-        required_quorum = self.config.quorum or (len(agent_list) // 2 + 1)
-        if required_quorum > len(agent_list):
-            raise EnvelopeViolation("configured quorum exceeds the number of participating agents")
 
         echoes = self.echo_ledger.observe(run_id, responses)
         if echoes:

@@ -16,8 +16,10 @@ class FixedAgent:
     def __init__(self, agent_id, proposal):
         self.agent_id = agent_id
         self.proposal = proposal
+        self.called = False
 
     def respond(self, request: AgentRequest) -> AgentResponse:
+        self.called = True
         return AgentResponse(
             agent_id=self.agent_id,
             run_id=request.run_id,
@@ -105,6 +107,14 @@ class AGEOrchestratorTests(unittest.TestCase):
     def test_duplicate_agent_ids_are_rejected(self):
         with self.assertRaises(IngressRejected):
             AGEOrchestrator().run("task", [FixedAgent("a", "one"), FixedAgent("a", "two")])
+
+    def test_impossible_quorum_is_rejected_before_agent_invocation(self):
+        agent = FixedAgent("a", "proposal")
+
+        with self.assertRaises(EnvelopeViolation):
+            AGEOrchestrator(AGEConfig(max_agents=3, quorum=2)).run("task", [agent])
+
+        self.assertFalse(agent.called)
 
 
 if __name__ == "__main__":
